@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(java -version)",
+      "Bash(./gradlew --version)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebFetch(domain:api.github.com)",
+      "Bash(./gradlew test:*)",
+      "Bash(./gradlew cleanTest test --tests \"io.spring.infrastructure.GlobalUserInitializerTest\")"
+    ]
+  }
+}

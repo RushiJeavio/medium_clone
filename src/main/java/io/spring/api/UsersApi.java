@@ -1,5 +1,6 @@
 package io.spring.api;
 
+import static org.springframework.web.bind.annotation.RequestMethod.GET;
 import static org.springframework.web.bind.annotation.RequestMethod.POST;
 
 import com.fasterxml.jackson.annotation.JsonRootName;
@@ -13,8 +14,8 @@ import io.spring.core.service.JwtService;
 import io.spring.core.user.User;
 import io.spring.core.user.UserRepository;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import javax.validation.Valid;
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotBlank;
@@ -36,25 +37,27 @@ public class UsersApi {
   private JwtService jwtService;
   private UserService userService;
 
+  @RequestMapping(path = "/users", method = GET)
+  public ResponseEntity getAllUsers() {
+    List<UserData> users = userQueryService.findAll();
+    return ResponseEntity.ok(Map.of("users", users));
+  }
+
   @RequestMapping(path = "/users", method = POST)
   public ResponseEntity createUser(@Valid @RequestBody RegisterParam registerParam) {
     User user = userService.createUser(registerParam);
-    UserData userData = userQueryService.findById(user.getId()).get();
+    UserData userData = userQueryService.findById(user.getId()).orElseThrow();
     return ResponseEntity.status(201)
         .body(userResponse(new UserWithToken(userData, jwtService.toToken(user))));
   }
 
   @RequestMapping(path = "/users/login", method = POST)
   public ResponseEntity userLogin(@Valid @RequestBody LoginParam loginParam) {
-    Optional<User> optional = userRepository.findByEmail(loginParam.getEmail());
-    if (optional.isPresent()
-        && passwordEncoder.matches(loginParam.getPassword(), optional.get().getPassword())) {
-      UserData userData = userQueryService.findById(optional.get().getId()).get();
-      return ResponseEntity.ok(
-          userResponse(new UserWithToken(userData, jwtService.toToken(optional.get()))));
-    } else {
-      throw new InvalidAuthenticationException();
-    }
+    User user = userRepository.findByEmail(loginParam.getEmail())
+        .filter(u -> passwordEncoder.matches(loginParam.getPassword(), u.getPassword()))
+        .orElseThrow(InvalidAuthenticationException::new);
+    UserData userData = userQueryService.findById(user.getId()).orElseThrow();
+    return ResponseEntity.ok(userResponse(new UserWithToken(userData, jwtService.toToken(user))));
   }
 
   private Map<String, Object> userResponse(UserWithToken userWithToken) {

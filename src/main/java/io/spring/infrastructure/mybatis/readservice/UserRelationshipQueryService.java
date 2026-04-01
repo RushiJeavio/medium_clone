@@ -1,5 +1,6 @@
 package io.spring.infrastructure.mybatis.readservice;
 
+import io.spring.core.user.FollowRelation;
 import java.util.List;
 import java.util.Set;
 import org.apache.ibatis.annotations.Mapper;
@@ -13,4 +14,6 @@ public interface UserRelationshipQueryService {
   Set<String> followingAuthors(@Param("userId") String userId, @Param("ids") List<String> ids);
 
   List<String> followedUsers(@Param("userId") String userId);
+
+  List<FollowRelation> findAllFollows();
 }

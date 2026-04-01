@@ -15,4 +15,7 @@
     <select id="followedUsers" resultType="java.lang.String">
         select F.follow_id from follows F where F.user_id = #{userId}
     </select>
+    <select id="findAllFollows" resultType="io.spring.core.user.FollowRelation">
+        select user_id, follow_id as target_id from follows
+    </select>
 </mapper>
